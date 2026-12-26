@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Varendra Campus Portal — Protected by CyberGuard AI</title>
+  <style>
+    :root {
+      --uni-navy: #0f294d;
+      --uni-blue: #1d4e89;
+      --uni-gold: #c99700;
+      --bg: #f3f6fb;
+      --surface: #ffffff;
+      --border: #d9e2ef;
+      --text: #16243d;
+      --muted: #5a6b86;
+      --danger: #c62828;
+      --danger-bg: #ffebee;
+      --ok: #1b7f46;
+      --ok-bg: #e8f5ee;
+      --warn: #b26a00;
+      --warn-bg: #fff4e0;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+    .hidden { display: none !important; }
+
+    /* Slim Dark Demo Control Bar at Top (clearly separated from the university UI) */
+    .demo-bar {
+      background: #0b1426;
+      color: #dbe7fc;
+      border-bottom: 1px solid rgba(0, 194, 255, 0.35);
+      padding: 7px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 12.5px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .demo-bar-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .demo-select, .demo-custom {
+      background: #13213e;
+      border: 1px solid #2b4270;
+      color: #fff;
+      border-radius: 7px;
+      padding: 4px 9px;
+      font-size: 12px;
+    }
+    .demo-custom { width: 130px; }
+    .demo-btn-top {
+      color: #dbe7fc;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border: 1px solid #2b4270;
+      border-radius: 7px;
+      background: #13213e;
+    }
+    .demo-btn-top:hover { border-color: #00c2ff; color: #fff; }
+    .demo-btn-top.active { border-color: #ff9800; color: #ffd089; background: rgba(255, 152, 0, 0.14); }
+    .demo-link {
+      color: #5fd8ff;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 12px;
+      padding: 4px 10px;
+      border: 1px solid rgba(0, 194, 255, 0.38);
+      border-radius: 7px;
+      background: rgba(0, 194, 255, 0.08);
+    }
+    .demo-link:hover { background: rgba(0, 194, 255, 0.18); }
+
+    /* Optional collapsible Attack Test Strip */
+    .test-tray {
+      background: #fff8eb;
+      border-bottom: 1px solid #f0d7a7;
+      padding: 10px 20px;
+    }
+    .test-tray-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 12px;
+    }
+    .test-tray strong { color: #8c5200; margin-right: 4px; }
+
+    /* University Header */
+    .uni-header {
+      background: linear-gradient(120deg, var(--uni-navy), var(--uni-blue));
+      color: #fff;
+      border-bottom: 4px solid var(--uni-gold);
+    }
+    .uni-header-inner {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 20px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .uni-brand { display: flex; align-items: center; gap: 14px; }
+    .uni-crest {
+      width: 50px;
+      height: 50px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 2px solid var(--uni-gold);
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 20px;
+      letter-spacing: 0.5px;
+    }
+    .uni-brand h1 { font-size: 21px; font-weight: 800; letter-spacing: 0.2px; }
+    .uni-brand p { font-size: 12.5px; color: #d6e4f7; }
+    .protected-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .status-dot { width: 8px; height: 8px; border-radius: 50%; background: #4ade80; }
+    .status-dot.blocked { background: #ff5252; }
+
+    /* Blocked Screen */
+    .blocked-screen {
+      max-width: 720px;
+      margin: 56px auto;
+      padding: 36px 32px;
+      background: var(--surface);
+      border: 2px solid var(--danger);
+      border-radius: 18px;
+      text-align: center;
+      box-shadow: 0 18px 45px rgba(198, 40, 40, 0.12);
+    }
+    .blocked-icon {
+      width: 76px;
+      height: 76px;
+      border-radius: 50%;
+      margin: 0 auto 16px;
+      background: var(--danger-bg);
+      color: var(--danger);
+      display: grid;
+      place-items: center;
+      font-size: 36px;
+      font-weight: 900;
+    }
+    .blocked-screen h2 { font-size: 26px; color: var(--danger); margin-bottom: 8px; }
+    .blocked-screen p { color: var(--muted); font-size: 14.5px; margin-bottom: 18px; }
+    .blocked-ip-box {
+      display: inline-block;
+      padding: 8px 16px;
+      background: var(--danger-bg);
+      border: 1px solid rgba(198, 40, 40, 0.35);
+      border-radius: 10px;
+      font-family: Consolas, monospace;
+      font-weight: 700;
+      color: var(--danger);
+      margin-bottom: 20px;
+    }
+
+    /* Main Grid */
+    .container {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 26px 24px 50px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 22px;
+      align-items: start;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px;
+      box-shadow: 0 4px 16px rgba(15, 41, 77, 0.05);
+      margin-bottom: 20px;
+    }
+    .card h2 {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--uni-navy);
+      margin-bottom: 4px;
+    }
+    .card .sub { color: var(--muted); font-size: 13px; margin-bottom: 14px; }
+
+    .input-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 12.5px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+    .input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: #fff;
+      color: var(--text);
+      outline: none;
+    }
+    .input:focus { border-color: var(--uni-blue); box-shadow: 0 0 0 3px rgba(29, 78, 137, 0.12); }
+
+    .btn {
+      padding: 10px 16px;
+      border-radius: 9px;
+      border: 1px solid transparent;
+      font-weight: 700;
+      font-size: 13.5px;
+      transition: 0.14s;
+    }
+    .btn-navy { background: var(--uni-navy); color: #fff; }
+    .btn-navy:hover { background: var(--uni-blue); }
+    .btn-soft { background: #edf2f9; color: var(--uni-navy); border-color: var(--border); }
+    .btn-soft:hover { border-color: var(--uni-blue); }
+    .btn-danger { background: var(--danger-bg); color: var(--danger); border-color: rgba(198, 40, 40, 0.35); }
+    .btn-danger:hover { background: #ffd6d9; }
+    .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 7px; }
+
+    .attack-chips { display: flex; gap: 7px; flex-wrap: wrap; margin-top: 10px; align-items: center; }
+    .attack-chips span { font-size: 11.5px; color: var(--muted); font-weight: 700; }
+
+    .banner {
+      margin-top: 12px;
+      padding: 10px 13px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 600;
+      border: 1px solid transparent;
+    }
+    .banner.ok { background: var(--ok-bg); color: var(--ok); border-color: rgba(27, 127, 70, 0.3); }
+    .banner.err { background: var(--danger-bg); color: var(--danger); border-color: rgba(198, 40, 40, 0.35); }
+    .banner.warn { background: var(--warn-bg); color: var(--warn); border-color: rgba(178, 106, 0, 0.35); }
+
+    .notice-list { display: flex; flex-direction: column; gap: 11px; margin-top: 14px; }
+    .notice-item {
+      padding: 13px 15px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #fafcff;
+    }
+    .notice-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+    .pill {
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      background: #e6eefc;
+      color: var(--uni-blue);
+    }
+    .pill.notice { background: #fff1d6; color: #9c6500; }
+    .notice-item h3 { font-size: 14.5px; color: var(--uni-navy); }
+    .notice-item p { font-size: 12.8px; color: var(--muted); margin-top: 3px; }
+
+    .student-box {
+      padding: 14px;
+      border-radius: 10px;
+      background: var(--ok-bg);
+      border: 1px solid rgba(27, 127, 70, 0.3);
+      font-size: 13.5px;
+    }
+    .student-box strong { color: var(--ok); display: block; margin-bottom: 4px; }
+
+    .footer {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 16px 24px 36px;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .decoy-link {
+      color: #8b9bb4;
+      text-decoration: underline;
+      font-size: 11.5px;
+    }
+    .decoy-link:hover { color: var(--danger); }
+
+    @media (max-width: 900px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Slim Top Bar -->
+  <div class="demo-bar">
+    <div class="demo-bar-group">
+      <label for="visitorIp" style="color:#9eb5da;font-weight:600;">Visitor IP:</label>
+      <select id="visitorIp" class="demo-select">
+        <option value="192.0.2.1">192.0.2.1 (Rajshahi, BD)</option>
+        <option value="192.0.2.2">192.0.2.2 (Dhaka, BD)</option>
+        <option value="198.51.100.1">198.51.100.1 (London, UK)</option>
+        <option value="203.0.113.1">203.0.113.1 (New York, US)</option>
+        <option value="198.51.100.77">198.51.100.77 (Attacker #1)</option>
+        <option value="203.0.113.55">203.0.113.55 (Attacker #2)</option>
+        <option value="custom">Custom IP...</option>
+      </select>
+      <input id="customIp" class="demo-custom hidden" type="text" placeholder="e.g. 203.0.113.88" />
+      <button id="btnCheckAccess" class="demo-btn-top" type="button">Check Access</button>
+    </div>
+    <div class="demo-bar-group">
+      <button id="btnToggleTools" class="demo-btn-top" type="button">⚡ Test Tools</button>
+      <a class="demo-link" href="/demo" target="_blank">CyberGuard Monitor ↗</a>
+    </div>
+  </div>
+
+  <!-- Collapsible Attack Test Tools (hidden by default so portal looks authentic!) -->
+  <div id="testTray" class="test-tray hidden">
+    <div class="test-tray-inner">
+      <strong>Quick Demo Payloads:</strong>
+      <button class="btn btn-sm btn-danger" type="button" data-sq="' OR 1=1 --">SQLi</button>
+      <button class="btn btn-sm btn-danger" type="button" data-sq="&lt;script&gt;alert(1)&lt;/script&gt;">XSS</button>
+      <button class="btn btn-sm btn-danger" type="button" data-sq="../../etc/passwd">Path Traversal</button>
+      <button id="btnBruteForce" class="btn btn-sm btn-danger" type="button">5x Wrong Login</button>
+      <button id="btnCanary" class="btn btn-sm btn-danger" type="button">Canary Decoy</button>
+      <button class="btn btn-sm btn-soft" type="button" data-link="http://198.51.100.20/vu-login-verify">Fake IP Link</button>
+      <button class="btn btn-sm btn-soft" type="button" data-link="http://vu.edu.bd@fake-result.tk/update-password">Fake @ Link</button>
+      <button class="btn btn-sm btn-soft" type="button" data-sq="">Clear Search</button>
+    </div>
+  </div>
+
+  <!-- University Portal Header -->
+  <header class="uni-header">
+    <div class="uni-header-inner">
+      <div class="uni-brand">
+        <div class="uni-crest">VU</div>
+        <div>
+          <h1>Varendra Campus Portal</h1>
+          <p>Student Notices, Course Directory &amp; Online Access</p>
+        </div>
+      </div>
+      <div class="protected-badge">
+        <span id="statusDot" class="status-dot"></span>
+        <span id="statusText">Protected • Allowed</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- 403 Blocked Screen (shown when CyberGuard middleware actually blocks the visitor IP) -->
+  <section id="blockedScreen" class="blocked-screen hidden">
+    <div class="blocked-icon">✕</div>
+    <h2>403 — Access Denied by CyberGuard AI</h2>
+    <p>
+      The real FastAPI <code>reject_blocked</code> middleware blocked this visitor IP from reaching
+      the Varendra Campus Portal. Unblock it in the CyberGuard Monitor (<strong>/demo → Blocked &amp; Settings</strong>)
+      or switch to a different student IP above.
+    </p>
+    <div id="blockedIpText" class="blocked-ip-box">IP: -</div>
+    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+      <button id="btnRetryAccess" class="btn btn-navy" type="button">Retry Access</button>
+      <a class="btn btn-soft" style="text-decoration:none;" href="/demo" target="_blank">Open /demo to Unblock</a>
+    </div>
+  </section>
+
+  <!-- Normal Portal Body -->
+  <main id="portalBody" class="container">
+    <div class="grid">
+      <!-- Left: Search + Notices -->
+      <div>
+        <div class="card">
+          <h2>Course &amp; Notice Board</h2>
+          <p class="sub">Search courses, exam schedules, and official department notices.</p>
+
+          <form id="searchForm" class="input-row">
+            <input id="searchInput" class="input" style="flex:1;min-width:200px;" type="text" placeholder="Search courses or notices (e.g. CSE 4100)..." />
+            <button class="btn btn-navy" type="submit">Search</button>
+          </form>
+
+          <div id="searchMsg" class="banner hidden"></div>
+          <div id="noticeList" class="notice-list"></div>
+        </div>
+      </div>
+
+      <!-- Right: Student Login + Link Checker -->
+      <div>
+        <div class="card">
+          <h2>Student Portal Login</h2>
+          <p class="sub">Sign in with your student account email and password.</p>
+
+          <form id="loginForm">
+            <div class="field">
+              <label for="loginEmail">Email Address</label>
+              <input id="loginEmail" class="input" type="email" required placeholder="student@vu.edu.bd" />
+            </div>
+            <div class="field">
+              <label for="loginPassword">Password</label>
+              <input id="loginPassword" class="input" type="password" required placeholder="Enter password" />
+            </div>
+            <button class="btn btn-navy" style="width:100%;" type="submit">Sign In</button>
+          </form>
+
+          <div id="loginMsg" class="banner hidden"></div>
+          <div id="studentBox" class="student-box hidden" style="margin-top:12px;"></div>
+        </div>
+
+        <div class="card">
+          <h2>Link Safety Checker</h2>
+          <p class="sub">Check an external link before opening it.</p>
+          <form id="linkForm" class="input-row">
+            <input id="linkInput" class="input" style="flex:1;min-width:180px;" type="url" required placeholder="https://vu.edu.bd" />
+            <button class="btn btn-navy" type="submit">Check</button>
+          </form>
+          <div id="linkMsg" class="banner hidden"></div>
+        </div>
+
+        <div id="canaryMsg" class="banner hidden" style="margin-bottom:14px;"></div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <span>Varendra Campus Portal — Local Demo Environment (Protected by CyberGuard AI)</span>
+    <a class="decoy-link" id="footerDecoy" href="#admin-backup" title="Legacy backup path">legacy-admin-backup</a>
+  </footer>
+
+  <script>
+    const API = window.location.origin;
+    const $ = (id) => document.getElementById(id);
+
+    function esc(s) {
+      return String(s ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function currentIp() {
+      const sel = $("visitorIp").value;
+      if (sel === "custom") return $("customIp").value.trim() || "203.0.113.88";
+      return sel;
+    }
+
+    async function portalFetch(path, { method = "GET", body = null } = {}) {
+      const res = await fetch(API + path, {
+        method,
+        headers: {
+          "Content-Type": "application/json",
+          "X-Forwarded-For": currentIp(),
+        },
+        body: body !== null ? JSON.stringify(body) : undefined,
+      });
+      let data = null;
+      const txt = await res.text();
+      try { data = txt ? JSON.parse(txt) : null; } catch { data = txt; }
+      return { ok: res.ok, status: res.status, data };
+    }
+
+    function showBanner(id, text, kind) {
+      const el = $(id);
+      el.textContent = text;
+      el.className = "banner " + kind;
+      el.classList.remove("hidden");
+    }
+
+    function setBlockedUI(blocked, ip) {
+      $("blockedScreen").classList.toggle("hidden", !blocked);
+      $("portalBody").classList.toggle("hidden", blocked);
+      $("blockedIpText").textContent = `Blocked IP: ${ip}`;
+      $("statusDot").classList.toggle("blocked", blocked);
+      $("statusText").textContent = blocked
+        ? `Blocked (403) • ${ip}`
+        : `Protected • Allowed (${ip})`;
+    }
+
+    function renderNotices(items) {
+      const box = $("noticeList");
+      if (!items.length) {
+        box.innerHTML = `<div class="notice-item"><p>No matching courses or notices found.</p></div>`;
+        return;
+      }
+      box.innerHTML = items.map((item) => `
+        <div class="notice-item">
+          <div class="notice-top">
+            <span class="pill ${item.category === "Notice" ? "notice" : ""}">${esc(item.category)} • ${esc(item.code)}</span>
+            <span style="font-size:11.5px;color:var(--muted);">${esc(item.date)}</span>
+          </div>
+          <h3>${esc(item.title)}</h3>
+          <p>${esc(item.summary)}</p>
+        </div>`).join("");
+    }
+
+    async function checkAccess() {
+      const ip = currentIp();
+      const res = await portalFetch("/portal/api/status");
+      if (res.status === 403) {
+        setBlockedUI(true, ip);
+        return false;
+      }
+      setBlockedUI(false, ip);
+      const notices = await portalFetch("/portal/api/notices");
+      if (notices.ok) renderNotices(notices.data.items || []);
+      return true;
+    }
+
+    $("visitorIp").onchange = () => {
+      $("customIp").classList.toggle("hidden", $("visitorIp").value !== "custom");
+      $("canaryMsg").classList.add("hidden");
+      $("loginMsg").classList.add("hidden");
+      $("searchMsg").classList.add("hidden");
+      checkAccess();
+    };
+    $("customIp").onchange = checkAccess;
+    $("btnCheckAccess").onclick = checkAccess;
+    $("btnRetryAccess").onclick = checkAccess;
+
+    /* Search + SQLi/XSS/Path Traversal Demo */
+    $("searchForm").onsubmit = async (e) => {
+      e.preventDefault();
+      const q = $("searchInput").value;
+      const res = await portalFetch("/portal/api/search?q=" + encodeURIComponent(q));
+      if (res.status === 403) {
+        setBlockedUI(true, currentIp());
+        return;
+      }
+      if (!res.ok) {
+        showBanner("searchMsg", `HTTP ${res.status}: ${res.data?.detail || "Suspicious query blocked"} — Alert pushed live to /demo!`, "err");
+        return;
+      }
+      $("searchMsg").classList.add("hidden");
+      if (q.trim()) {
+        showBanner("searchMsg", `Safe search completed (${res.data.items.length} result(s)).`, "ok");
+      }
+      renderNotices(res.data.items || []);
+    };
+
+    document.querySelectorAll("[data-sq]").forEach((btn) => {
+      btn.onclick = () => {
+        $("searchInput").value = btn.dataset.sq;
+        $("searchForm").requestSubmit();
+      };
+    });
+
+    /* Login + Impossible Travel Demo */
+    $("loginForm").onsubmit = async (e) => {
+      e.preventDefault();
+      const email = $("loginEmail").value.trim();
+      const password = $("loginPassword").value;
+      const res = await portalFetch("/portal/api/login", { method: "POST", body: { email, password } });
+      if (res.status === 403) {
+        setBlockedUI(true, currentIp());
+        return;
+      }
+      if (!res.ok) {
+        $("studentBox").classList.add("hidden");
+        showBanner("loginMsg", `HTTP ${res.status}: ${res.data?.detail || "Login failed"}`, "err");
+        return;
+      }
+      showBanner("loginMsg", `Signed in from ${res.data.student.visitor_ip}. Switch city above and sign in again to trigger Impossible Travel!`, "ok");
+      $("studentBox").innerHTML = `<strong>Signed in: ${esc(res.data.student.name)}</strong>Email: ${esc(res.data.student.email)}<br/>Login IP: <code>${esc(res.data.student.visitor_ip)}</code>`;
+      $("studentBox").classList.remove("hidden");
+    };
+
+    /* Brute Force Burst Demo */
+    $("btnBruteForce").onclick = async () => {
+      const email = $("loginEmail").value.trim() || "victim@vu.edu.bd";
+      const btn = $("btnBruteForce");
+      btn.disabled = true;
+      try {
+        let last = null;
+        for (let i = 1; i <= 5; i++) {
+          last = await portalFetch("/portal/api/login", {
+            method: "POST",
+            body: { email, password: `wrong-guess-${i}` },
+          });
+          if (last.status === 403) {
+            setBlockedUI(true, currentIp());
+            return;
+          }
+        }
+        showBanner(
+          "loginMsg",
+          `Sent 5 wrong passwords from ${currentIp()} → Brute Force alert pushed live to /demo! Click Block IP there and hit Check Access here.`,
+          "warn"
+        );
+      } finally {
+        btn.disabled = false;
+      }
+    };
+
+    /* Canary Trap Trigger */
+    async function triggerCanary() {
+      const ip = currentIp();
+      const res = await portalFetch("/portal/api/admin-backup");
+      if (res.status === 404) {
+        showBanner("canaryMsg", `1st hit returned 404 (decoy). CyberGuard just raised Risk 100 and blocked ${ip}! Checking access...`, "err");
+        setTimeout(checkAccess, 700);
+      } else if (res.status === 403) {
+        setBlockedUI(true, ip);
+      }
+    }
+    $("btnCanary").onclick = triggerCanary;
+    $("footerDecoy").onclick = (e) => { e.preventDefault(); triggerCanary(); };
+
+    /* External Link Verification */
+    $("linkForm").onsubmit = async (e) => {
+      e.preventDefault();
+      const url = $("linkInput").value.trim();
+      const res = await portalFetch("/portal/api/check-link", { method: "POST", body: { url } });
+      if (res.status === 403) {
+        setBlockedUI(true, currentIp());
+        return;
+      }
+      if (!res.ok) {
+        showBanner("linkMsg", `HTTP ${res.status}: ${res.data?.detail || "Error"}`, "err");
+        return;
+      }
+      const isBad = res.data.scan_result === "Suspicious";
+      showBanner(
+        "linkMsg",
+        `${res.data.scan_result} (Risk ${res.data.risk_score}/100): ${res.data.explanation}` + (isBad ? " — Alert sent to /demo!" : ""),
+        isBad ? "err" : "ok"
+      );
+    };
+    document.querySelectorAll("[data-link]").forEach((btn) => {
+      btn.onclick = () => {
+        $("linkInput").value = btn.dataset.link;
+        $("linkForm").requestSubmit();
+      };
+    });
+
+    $("btnToggleTools").onclick = () => {
+      const tray = $("testTray");
+      const open = tray.classList.toggle("hidden") === false;
+      $("btnToggleTools").classList.toggle("active", open);
+    };
+
+    /* Initial Load */
+    checkAccess();
+  </script>
+</body>
+</html>

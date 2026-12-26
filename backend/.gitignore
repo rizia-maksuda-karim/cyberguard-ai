@@ -1,0 +1,10 @@
+.env
+.env.*
+!.env.example
+venv/
+secrets/
+__pycache__/
+*.py[cod]
+data/
+*.db
+*.mmdb

@@ -1,0 +1,18 @@
+fastapi==0.162.0
+uvicorn[standard]==0.54.0
+websockets
+sqlalchemy
+alembic
+psycopg[binary]
+pydantic[email]
+pydantic-settings
+python-dotenv
+python-multipart
+PyJWT
+pwdlib[argon2]
+joblib
+pandas
+# must match the version the model was trained with
+scikit-learn==1.6.1
+shap
+geoip2

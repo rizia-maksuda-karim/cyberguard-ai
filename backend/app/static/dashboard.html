@@ -1,0 +1,1711 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CyberGuard AI — Live Control Dashboard</title>
+  <style>
+    :root {
+      --bg-top: #0a1020;
+      --bg-bottom: #0b1a3c;
+      --card: #101a33;
+      --card-elevated: #142142;
+      --border: #1e2d55;
+      --nav-bg: #081330;
+      --cyan: #00c2ff;
+      --blue: #1e88ff;
+      --green: #00e676;
+      --red: #ff4d4f;
+      --orange: #ffa726;
+      --info: #29b6f6;
+      --purple: #9c6bff;
+      --map-dot: #2f6fe4;
+      --text: #ffffff;
+      --muted: #8fa3c7;
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; }
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+      color: var(--text);
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+      background-attachment: fixed;
+      line-height: 1.45;
+      overflow-x: hidden;
+    }
+
+    button, input, select { font: inherit; color: inherit; }
+    button { cursor: pointer; border: none; background: none; }
+    .hidden { display: none !important; }
+
+    /* Auth Screen */
+    #authScreen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .auth-card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 32px 28px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+    }
+    .brand span { color: var(--cyan); }
+    .auth-brand { justify-content: center; flex-direction: column; text-align: center; margin-bottom: 22px; }
+    .auth-brand p { color: var(--muted); font-size: 13px; font-weight: 400; margin-top: 2px; }
+    .shield-badge {
+      width: 66px;
+      height: 66px;
+      border-radius: 20px;
+      background: radial-gradient(circle at 30% 25%, rgba(0, 194, 255, 0.28), rgba(30, 136, 255, 0.08));
+      border: 1px solid rgba(0, 194, 255, 0.4);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 0 28px rgba(0, 194, 255, 0.22);
+    }
+    .mode-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--nav-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 4px;
+      margin-bottom: 18px;
+    }
+    .mode-toggle button {
+      padding: 10px;
+      border-radius: 9px;
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--muted);
+      transition: 0.18s ease;
+    }
+    .mode-toggle button.active {
+      background: linear-gradient(90deg, var(--blue), var(--cyan));
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(0, 194, 255, 0.28);
+    }
+    .field { margin-bottom: 14px; }
+    .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
+    .input {
+      width: 100%;
+      padding: 12px 14px;
+      background: var(--nav-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    .input:focus { border-color: var(--cyan); }
+    .btn-primary {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 12px;
+      background: linear-gradient(90deg, var(--blue), var(--cyan));
+      color: #fff;
+      font-weight: 700;
+      font-size: 14px;
+      box-shadow: 0 6px 18px rgba(0, 194, 255, 0.25);
+      transition: transform 0.12s, opacity 0.15s;
+    }
+    .btn-primary:hover:not(:disabled) { transform: translateY(-1px); }
+    .btn-primary:disabled { opacity: 0.55; cursor: wait; }
+    .btn-outline {
+      padding: 9px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card-elevated);
+      font-weight: 600;
+      font-size: 13px;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .btn-outline:hover { border-color: var(--cyan); }
+    .btn-danger {
+      padding: 9px 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 77, 79, 0.55);
+      background: rgba(255, 77, 79, 0.12);
+      color: #ff8587;
+      font-weight: 600;
+      font-size: 13px;
+    }
+    .btn-danger:hover { background: rgba(255, 77, 79, 0.22); }
+    .error-msg {
+      margin-bottom: 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 77, 79, 0.5);
+      background: rgba(255, 77, 79, 0.12);
+      color: #ff9c9e;
+      font-size: 13px;
+    }
+    .auth-note {
+      margin-top: 16px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* App Layout */
+    #appScreen {
+      display: grid;
+      grid-template-columns: 245px 1fr;
+      min-height: 100vh;
+    }
+    .sidebar {
+      background: var(--nav-bg);
+      border-right: 1px solid var(--border);
+      padding: 20px 14px;
+      display: flex;
+      flex-direction: column;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+    }
+    .sidebar .brand { padding: 4px 10px 22px; font-size: 19px; }
+    .nav-list { display: flex; flex-direction: column; gap: 6px; flex: 1; }
+    .nav-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 12px;
+      border-radius: 12px;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 600;
+      transition: 0.15s;
+      text-align: left;
+    }
+    .nav-item:hover { background: rgba(255, 255, 255, 0.04); color: var(--text); }
+    .nav-item.active {
+      background: linear-gradient(90deg, rgba(30, 136, 255, 0.24), rgba(0, 194, 255, 0.12));
+      border: 1px solid rgba(0, 194, 255, 0.35);
+      color: var(--cyan);
+    }
+    .nav-left { display: flex; align-items: center; gap: 10px; }
+    .badge {
+      min-width: 20px;
+      height: 20px;
+      padding: 0 6px;
+      border-radius: 999px;
+      background: var(--red);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      display: inline-grid;
+      place-items: center;
+    }
+    .ws-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--orange);
+      flex-shrink: 0;
+    }
+    .dot.live { background: var(--green); box-shadow: 0 0 10px var(--green); }
+    .dot.off { background: var(--red); }
+
+    .user-mini {
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--blue), var(--cyan));
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+    .user-mini-meta { min-width: 0; flex: 1; }
+    .user-mini-meta strong { display: block; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .user-mini-meta span { display: block; font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* Main Content */
+    .main {
+      padding: 24px 28px 40px;
+      max-width: 1240px;
+      width: 100%;
+    }
+    .page-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+    .page-header h1 { font-size: 24px; font-weight: 800; }
+    .page-header p { color: var(--muted); font-size: 13px; margin-top: 2px; }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+    }
+    .chip.demo { border-color: rgba(255, 167, 38, 0.5); color: var(--orange); background: rgba(255, 167, 38, 0.08); }
+    .chip.real { border-color: rgba(0, 230, 118, 0.45); color: var(--green); background: rgba(0, 230, 118, 0.08); }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 18px; }
+    .grid-2 { display: grid; grid-template-columns: 1.2fr 1fr; gap: 18px; margin-bottom: 18px; }
+    .hero-card {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      padding: 20px 24px;
+      margin-bottom: 18px;
+      background: radial-gradient(circle at 0% 50%, rgba(0, 230, 118, 0.14), transparent 55%), var(--card);
+      border: 1px solid rgba(0, 230, 118, 0.3);
+    }
+    .hero-card.alerting {
+      background: radial-gradient(circle at 0% 50%, rgba(255, 77, 79, 0.16), transparent 55%), var(--card);
+      border-color: rgba(255, 77, 79, 0.4);
+    }
+    .hero-shield {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      background: rgba(0, 230, 118, 0.14);
+      box-shadow: 0 0 30px rgba(0, 230, 118, 0.32);
+    }
+    .hero-card.alerting .hero-shield {
+      background: rgba(255, 77, 79, 0.15);
+      box-shadow: 0 0 30px rgba(255, 77, 79, 0.32);
+    }
+    .hero-card h2 { font-size: 22px; font-weight: 800; }
+    .hero-card p { color: var(--muted); font-size: 13px; margin-top: 3px; }
+
+    .stat-card {
+      padding: 18px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.03), var(--card));
+    }
+    .stat-card.green { border-color: rgba(0, 230, 118, 0.42); background: linear-gradient(180deg, rgba(0, 230, 118, 0.1), var(--card)); }
+    .stat-card.red { border-color: rgba(255, 77, 79, 0.42); background: linear-gradient(180deg, rgba(255, 77, 79, 0.1), var(--card)); }
+    .stat-card.cyan { border-color: rgba(0, 194, 255, 0.42); background: linear-gradient(180deg, rgba(0, 194, 255, 0.1), var(--card)); }
+    .stat-card.orange { border-color: rgba(255, 167, 38, 0.42); background: linear-gradient(180deg, rgba(255, 167, 38, 0.1), var(--card)); }
+    .stat-label { color: var(--muted); font-size: 12px; font-weight: 600; }
+    .stat-value { font-size: 32px; font-weight: 800; margin-top: 6px; line-height: 1.1; }
+    .stat-card.green .stat-value { color: var(--green); }
+    .stat-card.red .stat-value { color: var(--red); }
+    .stat-card.cyan .stat-value { color: var(--cyan); }
+    .stat-card.orange .stat-value { color: var(--orange); }
+
+    .card-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .card-title h3 { font-size: 16px; font-weight: 700; }
+
+    /* Demo Lab Buttons */
+    .demo-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .demo-btn {
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--card-elevated);
+      text-align: left;
+      transition: 0.15s;
+    }
+    .demo-btn:hover:not(:disabled) { border-color: var(--cyan); transform: translateY(-1px); }
+    .demo-btn:disabled { opacity: 0.55; cursor: wait; }
+    .demo-btn strong { display: block; font-size: 13px; margin-bottom: 2px; }
+    .demo-btn span { display: block; font-size: 11px; color: var(--muted); }
+    .demo-btn.red { border-color: rgba(255, 77, 79, 0.45); }
+    .demo-btn.orange { border-color: rgba(255, 167, 38, 0.45); }
+    .demo-btn.purple { border-color: rgba(156, 107, 255, 0.45); }
+    .demo-btn.green { border-color: rgba(0, 230, 118, 0.4); }
+
+    .travel-row {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .action-log {
+      background: #070d1b;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      font-family: Consolas, "Cascadia Mono", ui-monospace, monospace;
+      font-size: 12px;
+      max-height: 185px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .log-line { color: var(--muted); word-break: break-word; }
+    .log-line.ok { color: var(--green); }
+    .log-line.warn { color: var(--orange); }
+    .log-line.err { color: var(--red); }
+    .log-line.info { color: var(--cyan); }
+
+    /* Alerts & Cards */
+    .filter-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    .pill {
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .pill.active {
+      background: linear-gradient(90deg, var(--blue), var(--cyan));
+      color: #fff;
+      border-color: transparent;
+    }
+    .alert-list { display: flex; flex-direction: column; gap: 12px; }
+    .alert-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 15px 16px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .alert-item:hover { transform: translateY(-1px); border-color: var(--cyan); }
+    .alert-item.critical { border-color: rgba(255, 77, 79, 0.45); background: linear-gradient(90deg, rgba(255, 77, 79, 0.14), var(--card) 45%); }
+    .alert-item.warning { border-color: rgba(255, 167, 38, 0.45); background: linear-gradient(90deg, rgba(255, 167, 38, 0.12), var(--card) 45%); }
+    .alert-item.info { border-color: rgba(41, 182, 246, 0.45); background: linear-gradient(90deg, rgba(41, 182, 246, 0.12), var(--card) 45%); }
+    .alert-item.unread { box-shadow: inset 3px 0 0 var(--cyan); }
+    .alert-main { min-width: 0; flex: 1; }
+    .alert-title { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .sev-tag {
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      padding: 2px 8px;
+      border-radius: 999px;
+      letter-spacing: 0.4px;
+    }
+    .sev-tag.critical { background: rgba(255, 77, 79, 0.22); color: #ff8587; }
+    .sev-tag.warning { background: rgba(255, 167, 38, 0.22); color: #ffcc80; }
+    .sev-tag.info { background: rgba(41, 182, 246, 0.22); color: #81d4fa; }
+    .unread-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--cyan); }
+    .alert-meta { color: var(--muted); font-size: 12px; margin-top: 4px; }
+    .risk-pill {
+      font-size: 14px;
+      font-weight: 800;
+      padding: 6px 12px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.05);
+      flex-shrink: 0;
+    }
+    .empty { text-align: center; padding: 38px 20px; color: var(--muted); font-size: 14px; }
+
+    /* Monitor Subtabs */
+    .subtabs {
+      display: inline-grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: var(--nav-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 4px;
+      margin-bottom: 16px;
+      min-width: 320px;
+    }
+    .subtabs button { padding: 8px 14px; border-radius: 8px; font-size: 13px; font-weight: 700; color: var(--muted); }
+    .subtabs button.active { background: linear-gradient(90deg, var(--blue), var(--cyan)); color: #fff; }
+    .bar-chart { display: flex; align-items: flex-end; gap: 20px; height: 210px; padding: 14px 8px 0; }
+    .bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: 8px; }
+    .bar-val { font-size: 13px; font-weight: 800; }
+    .bar-fill { width: 58%; max-width: 72px; min-height: 4px; border-radius: 8px 8px 0 0; transition: height 0.35s ease; }
+    .bar-lbl { font-size: 12px; color: var(--muted); text-align: center; }
+
+    /* Tables */
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 11px 10px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-size: 12px; font-weight: 700; }
+    tr:last-child td { border-bottom: none; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 7, 18, 0.72);
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      z-index: 100;
+    }
+    .modal {
+      width: 100%;
+      max-width: 520px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.6);
+    }
+    .kv { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid rgba(30, 45, 85, 0.7); font-size: 13px; }
+    .kv span { color: var(--muted); }
+    .risk-bar { height: 9px; border-radius: 999px; background: var(--nav-bg); overflow: hidden; margin: 8px 0 16px; }
+    .risk-bar > div { height: 100%; border-radius: 999px; }
+    .reason-list { list-style: none; display: flex; flex-direction: column; gap: 7px; margin: 10px 0 20px; }
+    .reason-list li {
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: var(--nav-bg);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      color: #dbe8ff;
+    }
+    .modal-actions { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
+
+    /* Toast */
+    #toastStack {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      z-index: 200;
+      max-width: 360px;
+    }
+    .toast {
+      padding: 13px 16px;
+      border-radius: 14px;
+      background: var(--card-elevated);
+      border: 1px solid var(--cyan);
+      box-shadow: 0 14px 35px rgba(0, 0, 0, 0.45);
+      font-size: 13px;
+      animation: slideIn 0.2s ease;
+    }
+    .toast.critical { border-color: var(--red); }
+    .toast.success { border-color: var(--green); }
+    .toast strong { display: block; margin-bottom: 2px; }
+    @keyframes slideIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Responsive */
+    @media (max-width: 980px) {
+      #appScreen { grid-template-columns: 1fr; }
+      .sidebar { position: static; height: auto; border-right: none; border-bottom: 1px solid var(--border); }
+      .nav-list { flex-direction: row; flex-wrap: wrap; }
+      .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-2 { grid-template-columns: 1fr; }
+      .demo-actions { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- AUTH SCREEN -->
+  <section id="authScreen">
+    <div class="auth-card">
+      <div class="brand auth-brand">
+        <div class="shield-badge">
+          <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#00c2ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <path d="m9 12 2 2 4-4" stroke="#00e676"/>
+          </svg>
+        </div>
+        <div>CyberGuard <span>AI</span></div>
+        <p>Live Web Control Dashboard (connected to FastAPI + WebSocket)</p>
+      </div>
+
+      <div class="mode-toggle">
+        <button id="tabLogin" class="active" type="button">Login</button>
+        <button id="tabRegister" type="button">Register</button>
+      </div>
+
+      <div id="authError" class="error-msg hidden"></div>
+
+      <form id="authForm">
+        <div id="nameGroup" class="field hidden">
+          <label for="authName">Full Name / Username</label>
+          <input id="authName" class="input" type="text" placeholder="e.g. Saad" />
+        </div>
+        <div class="field">
+          <label for="authEmail">Email Address</label>
+          <input id="authEmail" class="input" type="email" required placeholder="you@example.com" />
+        </div>
+        <div class="field">
+          <label for="authPassword">Password</label>
+          <input id="authPassword" class="input" type="password" required placeholder="Enter password" />
+        </div>
+        <button id="authSubmit" class="btn-primary" type="submit">Login</button>
+      </form>
+
+      <div class="auth-note">
+        First time? Click <strong>Register</strong> to create a local SQLite account.<br />
+        API Swagger Docs: <a href="/docs" style="color:var(--cyan)" target="_blank">/docs</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAIN APP -->
+  <div id="appScreen" class="hidden">
+    <aside class="sidebar">
+      <div class="brand">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#00c2ff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+        </svg>
+        CyberGuard <span>AI</span>
+      </div>
+
+      <nav class="nav-list">
+        <button class="nav-item active" data-page="home" type="button">
+          <span class="nav-left">🏠 Overview</span>
+        </button>
+        <button class="nav-item" data-page="alerts" type="button">
+          <span class="nav-left">🔔 Alerts</span>
+          <span id="navAlertBadge" class="badge hidden">0</span>
+        </button>
+        <button class="nav-item" data-page="monitor" type="button">
+          <span class="nav-left">📈 Monitor</span>
+        </button>
+        <button class="nav-item" data-page="phishing" type="button">
+          <span class="nav-left">🎣 Phishing Scan</span>
+        </button>
+        <button class="nav-item" data-page="map" type="button">
+          <span class="nav-left">🌍 Attack Map</span>
+        </button>
+        <button class="nav-item" data-page="settings" type="button">
+          <span class="nav-left">⚙️ Blocked & Settings</span>
+        </button>
+        <div style="border-top:1px solid var(--border);margin:8px 6px;"></div>
+        <button class="nav-item" data-page="lab" type="button">
+          <span class="nav-left">🧪 AI Test Lab</span>
+        </button>
+      </nav>
+
+      <div class="ws-pill">
+        <span id="wsDot" class="dot"></span>
+        <span id="wsLabel">Connecting WS...</span>
+      </div>
+
+      <div class="user-mini">
+        <div id="sideAvatar" class="avatar">U</div>
+        <div class="user-mini-meta">
+          <strong id="sideName">User</strong>
+          <span id="sideEmail">user@example.com</span>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <!-- HOME -->
+      <section id="page-home" class="page">
+        <div class="page-header">
+          <div>
+            <h1>Security Overview</h1>
+            <p>Real-time monitoring powered by FastAPI, Random Forest + SHAP &amp; WebSocket</p>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+            <a href="/portal" target="_blank" class="btn-outline" style="text-decoration:none;color:var(--cyan);border-color:rgba(0,194,255,0.45);">🎓 Open Victim Portal ↗</a>
+            <button id="btnRefresh" class="btn-outline" type="button">↻ Refresh</button>
+          </div>
+        </div>
+
+        <div id="heroCard" class="card hero-card">
+          <div class="hero-shield" id="heroShield">
+            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#00e676" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+              <path d="m9 12 2 2 4-4"/>
+            </svg>
+          </div>
+          <div>
+            <h2 id="heroTitle">System Secure</h2>
+            <p id="heroSubtitle">No threats detected today — actively monitoring live events.</p>
+          </div>
+        </div>
+
+        <div class="grid-4">
+          <div id="statScoreCard" class="stat-card green">
+            <div class="stat-label">Security Score</div>
+            <div id="statScore" class="stat-value">100</div>
+          </div>
+          <div class="stat-card red">
+            <div class="stat-label">Threats Today</div>
+            <div id="statToday" class="stat-value">0</div>
+          </div>
+          <div class="stat-card cyan">
+            <div class="stat-label">Total Threats</div>
+            <div id="statTotal" class="stat-value">0</div>
+          </div>
+          <div class="stat-card orange">
+            <div class="stat-label">Blocked IPs</div>
+            <div id="statBlocked" class="stat-value">0</div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title">
+              <h3>Threats, Last 12 Hours</h3>
+              <span class="chip real">Real DB</span>
+            </div>
+            <div id="lineChartWrap"></div>
+
+            <div style="margin-top:18px;padding-top:16px;border-top:1px solid var(--border);">
+              <div style="font-size:13px;font-weight:700;margin-bottom:10px;">Active Protection Modules</div>
+              <div class="demo-actions" style="margin-bottom:0;">
+                <div class="stat-card" style="padding:12px 14px;">
+                  <div class="stat-label">AI Engine (RF + SHAP)</div>
+                  <div style="font-size:13px;font-weight:700;color:var(--green);margin-top:3px;">● Online (78 features)</div>
+                </div>
+                <div class="stat-card" style="padding:12px 14px;">
+                  <div class="stat-label">Canary Decoy Trap</div>
+                  <div style="font-size:13px;font-weight:700;color:var(--green);margin-top:3px;">● Armed (404 → 403)</div>
+                </div>
+                <div class="stat-card" style="padding:12px 14px;">
+                  <div class="stat-label">Impossible Travel Guard</div>
+                  <div style="font-size:13px;font-weight:700;color:var(--green);margin-top:3px;">● Active (DB-IP)</div>
+                </div>
+                <div class="stat-card" style="padding:12px 14px;">
+                  <div class="stat-label">IP Block Middleware</div>
+                  <div style="font-size:13px;font-weight:700;color:var(--green);margin-top:3px;">● Enforced (403)</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">
+              <h3>Recent Alerts</h3>
+              <button class="btn-outline" style="padding:5px 10px;font-size:12px;" data-goto="alerts" type="button">View all →</button>
+            </div>
+            <div id="homeRecentAlerts"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ALERTS -->
+      <section id="page-alerts" class="page hidden">
+        <div class="page-header">
+          <div>
+            <h1>Alerts</h1>
+            <p>Click any alert to see Risk Score, SHAP/Rule reasons, and Block IP</p>
+          </div>
+          <button id="btnMarkAllRead" class="btn-outline" type="button">Mark all read</button>
+        </div>
+
+        <div class="filter-row">
+          <button class="pill active" data-filter="all" type="button">All</button>
+          <button class="pill" data-filter="critical" type="button">Critical</button>
+          <button class="pill" data-filter="warning" type="button">Warning</button>
+          <button class="pill" data-filter="info" type="button">Info</button>
+        </div>
+
+        <div id="alertsContainer" class="alert-list"></div>
+      </section>
+
+      <!-- MONITOR -->
+      <section id="page-monitor" class="page hidden">
+        <div class="page-header">
+          <div>
+            <h1>Live Threat Monitor</h1>
+            <p>Real-time WebSocket feed, threat statistics, and event logs</p>
+          </div>
+        </div>
+
+        <div class="subtabs">
+          <button class="active" data-mtab="feed" type="button">Live Feed</button>
+          <button data-mtab="stats" type="button">Statistics</button>
+          <button data-mtab="logs" type="button">Logs</button>
+        </div>
+
+        <div id="mtab-feed"></div>
+        <div id="mtab-stats" class="hidden"></div>
+        <div id="mtab-logs" class="hidden"></div>
+      </section>
+
+      <!-- PHISHING -->
+      <section id="page-phishing" class="page hidden">
+        <div class="page-header">
+          <div>
+            <h1>URL Phishing Scanner</h1>
+            <p>Calls real POST /phishing/scan (lexical &amp; structural URL analyzer — entropy, IP host, '@', TLDs, keywords)</p>
+          </div>
+          <span class="chip demo">Lexical Heuristic</span>
+        </div>
+
+        <div class="card" style="margin-bottom:18px;">
+          <form id="phishForm" style="display:flex;gap:10px;flex-wrap:wrap;">
+            <input id="phishUrl" class="input" style="flex:1;min-width:240px;" type="url" required placeholder="https://example.com" />
+            <button class="btn-primary" style="width:auto;padding:12px 22px;" type="submit">Scan URL</button>
+          </form>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
+            <button class="btn-outline" type="button" data-sample-url="https://example.com">Try Safe HTTPS</button>
+            <button class="btn-outline" type="button" data-sample-url="http://198.51.100.20/secure-login-verify">Try IP + Login Trap</button>
+            <button class="btn-outline" type="button" data-sample-url="http://vu.edu.bd@evil-portal.tk/account/update">Try @ + Risky TLD</button>
+            <button class="btn-outline" type="button" data-sample-url="http://phishing-test.example.com">Try Keyword URL</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><h3>Scan History (Real DB)</h3></div>
+          <div id="phishHistory"></div>
+        </div>
+      </section>
+
+      <!-- MAP (DEMO) -->
+      <section id="page-map" class="page hidden">
+        <div class="page-header">
+          <div>
+            <h1>Attack Map</h1>
+            <p>Static animated preview — matches the Flutter app's AttackMapPage</p>
+          </div>
+          <span class="chip demo">Demo Data Only</span>
+        </div>
+
+        <div class="card" style="margin-bottom:18px;">
+          <svg id="worldMapSvg" viewBox="0 0 720 320" style="width:100%;height:auto;display:block;border-radius:12px;background:#070e1f;"></svg>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><h3>Attack by Country (Static MockData)</h3></div>
+          <div id="mapCountryRows" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;"></div>
+        </div>
+      </section>
+
+      <!-- SETTINGS / BLOCKED IPS -->
+      <section id="page-settings" class="page hidden">
+        <div class="page-header">
+          <div>
+            <h1>Blocked IPs & Settings</h1>
+            <p>Manage IP addresses blocked by the FastAPI middleware (403 Forbidden)</p>
+          </div>
+          <button id="btnLogout" class="btn-danger" type="button">Logout</button>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title"><h3>Block an IP Manually</h3></div>
+            <form id="manualBlockForm" style="display:flex;flex-direction:column;gap:10px;">
+              <input id="blockIpInput" class="input" type="text" required placeholder="e.g. 203.0.113.55" />
+              <input id="blockReasonInput" class="input" type="text" placeholder="Reason (optional)" />
+              <button class="btn-primary" type="submit">Block IP</button>
+            </form>
+            <p style="font-size:12px;color:var(--muted);margin-top:10px;">
+              Tip: Try blocking <code>127.0.0.1</code> — the backend rejects it (422) so your PC never gets locked out.<br />
+              Remember to unblock <code>198.51.100.77</code> before re-running the Canary Trap demo!
+            </p>
+          </div>
+
+          <div class="card">
+            <div class="card-title"><h3>Account Profile</h3></div>
+            <div class="kv"><span>Username</span><strong id="setName">-</strong></div>
+            <div class="kv"><span>Email</span><strong id="setEmail">-</strong></div>
+            <div class="kv"><span>Backend URL</span><strong id="setUrl">-</strong></div>
+            <div class="kv"><span>Database</span><strong>SQLite (backend/data/cyberguard.db)</strong></div>
+            <div class="kv"><span>Mode</span><strong style="color:var(--orange)">DEMO_MODE = true (Prototype)</strong></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <h3>Blocked IP Addresses</h3>
+            <span class="chip real">Middleware Enforced</span>
+          </div>
+          <div id="blockedList"></div>
+        </div>
+      </section>
+
+      <!-- AI TEST LAB (Separated from clean Overview) -->
+      <section id="page-lab" class="page hidden">
+        <div class="page-header">
+          <div>
+            <h1>AI Test Lab</h1>
+            <p>Send 78-feature network flows to the Random Forest + SHAP engine. For realistic attacks, use the Victim Portal.</p>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+            <a href="/portal" target="_blank" class="btn-outline" style="text-decoration:none;color:var(--cyan);border-color:rgba(0,194,255,0.45);">🎓 Open Victim Portal (/portal) ↗</a>
+            <span class="chip demo">DEMO_MODE = true</span>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title">
+              <h3>AI Flow Tests (Not in /portal)</h3>
+              <span class="chip real">POST /threats/analyze</span>
+            </div>
+            <div class="demo-actions">
+              <button id="btnAiAttack" class="demo-btn purple" type="button">
+                <strong>🤖 AI Web Attack + SHAP</strong>
+                <span>Sends synthetic 78-feature flow → Random Forest + top 3 reasons</span>
+              </button>
+              <button id="btnAiBenign" class="demo-btn green" type="button">
+                <strong>✅ AI Benign Flow</strong>
+                <span>Sends normal zeroed 78-feature flow → expects no alert</span>
+              </button>
+            </div>
+
+            <div style="border-top:1px solid var(--border);padding-top:14px;margin-top:6px;">
+              <div style="font-size:12px;color:var(--muted);margin-bottom:10px;font-weight:600;">Optional Quick Checks (also available inside /portal)</div>
+              <div class="demo-actions">
+                <button id="btnCanary" class="demo-btn red" type="button">
+                  <strong>🪤 Trigger Canary Trap</strong>
+                  <span>Hits hidden-canary as 198.51.100.77 → 404 then 403</span>
+                </button>
+                <button id="btnGoAlerts" class="demo-btn" type="button">
+                  <strong>🔔 Open Alerts Panel</strong>
+                  <span>Inspect SHAP / Travel / Canary reasons &amp; Block IPs</span>
+                </button>
+              </div>
+              <div style="font-size:13px;font-weight:700;margin-bottom:8px;">✈️ Impossible Travel Check (DB-IP + Haversine)</div>
+              <div class="travel-row">
+                <select id="cityFrom" class="input">
+                  <option value="192.0.2.1">Rajshahi (192.0.2.1)</option>
+                  <option value="192.0.2.2">Dhaka (192.0.2.2)</option>
+                  <option value="198.51.100.1">London (198.51.100.1)</option>
+                  <option value="203.0.113.1">New York (203.0.113.1)</option>
+                </select>
+                <span style="color:var(--cyan);font-weight:800;">→</span>
+                <select id="cityTo" class="input">
+                  <option value="198.51.100.1">London (198.51.100.1)</option>
+                  <option value="203.0.113.1">New York (203.0.113.1)</option>
+                  <option value="192.0.2.2">Dhaka (192.0.2.2)</option>
+                  <option value="192.0.2.1">Rajshahi (192.0.2.1)</option>
+                </select>
+              </div>
+              <div id="travelPwWrap" class="field hidden">
+                <input id="travelPw" class="input" type="password" placeholder="Re-enter password (needed after page refresh)" />
+              </div>
+              <button id="btnTravel" class="btn-outline" style="width:100%;border-color:rgba(255,167,38,0.55);color:var(--orange);" type="button">
+                Simulate Two Rapid Logins (&gt; 900 km/h)
+              </button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">
+              <h3>Backend Activity Log</h3>
+              <span class="chip real">Live Responses</span>
+            </div>
+            <div id="actionLog" class="action-log" style="max-height:360px;">
+              <div class="log-line info">Ready. Trigger an AI flow test to see the live FastAPI response.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- THREAT DETAILS MODAL -->
+  <div id="detailModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="card-title" style="margin-bottom:10px;">
+        <h3 id="modalTitle">Threat Details</h3>
+        <button id="modalClose" class="btn-outline" style="padding:4px 10px;" type="button">✕</button>
+      </div>
+      <div class="kv"><span>IP Address</span><strong id="modalIp">-</strong></div>
+      <div class="kv"><span>Severity</span><strong id="modalSev">-</strong></div>
+      <div class="kv"><span>Detected At</span><strong id="modalTime">-</strong></div>
+      <div style="margin-top:14px;display:flex;justify-content:space-between;font-size:13px;">
+        <span style="color:var(--muted)">Risk Score</span>
+        <strong id="modalRisk">0 / 100</strong>
+      </div>
+      <div class="risk-bar"><div id="modalRiskFill" style="width:0%"></div></div>
+      <div style="font-size:13px;font-weight:700;">Why flagged (SHAP / Rule explanation)</div>
+      <ul id="modalReasons" class="reason-list"></ul>
+      <div class="modal-actions">
+        <button id="modalDelete" class="btn-danger" type="button">Delete Alert</button>
+        <button id="modalBlock" class="btn-primary" style="width:auto;padding:10px 18px;" type="button">Block IP</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastStack"></div>
+
+  <script>
+    const API = window.location.origin;
+    const TOKEN_KEY = "cyberguard_demo_token";
+
+    let authMode = "login";
+    let token = sessionStorage.getItem(TOKEN_KEY) || null;
+    let sessionCreds = null; // memory only, never persisted
+    let currentUser = null;
+    let threats = [];
+    let blockedIps = [];
+    let phishingScans = [];
+    let readIds = new Set();
+    let alertFilter = "all";
+    let ws = null;
+    let wsRetry = null;
+    let selectedThreat = null;
+    let sampleFlowsCache = null;
+
+    const $ = (id) => document.getElementById(id);
+
+    function esc(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function parseUtc(raw) {
+      if (!raw) return new Date();
+      const hasTz = /(Z|[+-]\d{2}:\d{2})$/.test(raw);
+      return new Date(hasTz ? raw : raw + "Z");
+    }
+
+    function timeAgo(date) {
+      const s = Math.max(0, Math.floor((Date.now() - date.getTime()) / 1000));
+      if (s < 60) return `${s}s ago`;
+      if (s < 3600) return `${Math.floor(s / 60)}m ago`;
+      if (s < 86400) return `${Math.floor(s / 3600)}h ago`;
+      return `${Math.floor(s / 86400)}d ago`;
+    }
+
+    function parseRisk(severity, desc) {
+      const m = /risk (\d+)\/100/i.exec(desc || "");
+      if (m) return Math.min(100, Math.max(0, Number(m[1])));
+      const s = (severity || "").toLowerCase();
+      if (s === "critical" || s === "high") return 90;
+      if (s === "warning" || s === "medium") return 60;
+      return 20;
+    }
+
+    function normSev(severity) {
+      const s = (severity || "").toLowerCase();
+      if (s === "critical" || s === "high") return "critical";
+      if (s === "warning" || s === "medium") return "warning";
+      return "info";
+    }
+
+    function sevColor(sev) {
+      return sev === "critical" ? "var(--red)" : sev === "warning" ? "var(--orange)" : "var(--info)";
+    }
+
+    function logAction(text, cls = "") {
+      const box = $("actionLog");
+      const div = document.createElement("div");
+      div.className = "log-line " + cls;
+      const t = new Date().toLocaleTimeString();
+      div.textContent = `[${t}] ${text}`;
+      box.prepend(div);
+    }
+
+    function toast(title, body, kind = "") {
+      const el = document.createElement("div");
+      el.className = "toast " + kind;
+      el.innerHTML = `<strong>${esc(title)}</strong><div>${esc(body)}</div>`;
+      $("toastStack").appendChild(el);
+      setTimeout(() => el.remove(), 4500);
+    }
+
+    async function api(path, { method = "GET", body = null, useToken = true, extraHeaders = {} } = {}) {
+      const headers = { "Content-Type": "application/json", ...extraHeaders };
+      if (useToken && token) headers["Authorization"] = `Bearer ${token}`;
+      const res = await fetch(API + path, {
+        method,
+        headers,
+        body: body !== null ? JSON.stringify(body) : undefined,
+      });
+      let data = null;
+      const txt = await res.text();
+      try { data = txt ? JSON.parse(txt) : null; } catch { data = txt; }
+      return { ok: res.ok, status: res.status, data };
+    }
+
+    function errDetail(res) {
+      if (res.data && typeof res.data === "object" && typeof res.data.detail === "string") return res.data.detail;
+      return `HTTP ${res.status}`;
+    }
+
+    /* -------- AUTH -------- */
+    function setAuthMode(mode) {
+      authMode = mode;
+      $("tabLogin").classList.toggle("active", mode === "login");
+      $("tabRegister").classList.toggle("active", mode === "register");
+      $("nameGroup").classList.toggle("hidden", mode === "login");
+      $("authSubmit").textContent = mode === "login" ? "Login" : "Register & Login";
+      $("authError").classList.add("hidden");
+    }
+    $("tabLogin").onclick = () => setAuthMode("login");
+    $("tabRegister").onclick = () => setAuthMode("register");
+
+    $("authForm").onsubmit = async (e) => {
+      e.preventDefault();
+      $("authError").classList.add("hidden");
+      $("authSubmit").disabled = true;
+      const email = $("authEmail").value.trim();
+      const password = $("authPassword").value;
+      const username = $("authName").value.trim();
+      try {
+        if (authMode === "register") {
+          if (!username) {
+            showAuthErr("Please enter a username.");
+            return;
+          }
+          const reg = await api("/auth/register", { method: "POST", body: { username, email, password }, useToken: false });
+          if (!reg.ok) { showAuthErr(errDetail(reg)); return; }
+        }
+        const loginRes = await api("/auth/login", { method: "POST", body: { email, password }, useToken: false });
+        if (!loginRes.ok) { showAuthErr(errDetail(loginRes)); return; }
+        token = loginRes.data.access_token;
+        sessionStorage.setItem(TOKEN_KEY, token);
+        sessionCreds = { email, password };
+        await startApp();
+      } catch (err) {
+        showAuthErr("Cannot reach backend: " + err.message);
+      } finally {
+        $("authSubmit").disabled = false;
+      }
+    };
+
+    function showAuthErr(msg) {
+      const el = $("authError");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+    }
+
+    async function startApp() {
+      const me = await api("/auth/me");
+      if (!me.ok) {
+        logout();
+        return;
+      }
+      currentUser = me.data;
+      $("authScreen").classList.add("hidden");
+      $("appScreen").classList.remove("hidden");
+      $("sideName").textContent = currentUser.username;
+      $("sideEmail").textContent = currentUser.email;
+      $("sideAvatar").textContent = (currentUser.username || "U")[0].toUpperCase();
+      $("setName").textContent = currentUser.username;
+      $("setEmail").textContent = currentUser.email;
+      $("setUrl").textContent = API;
+      $("travelPwWrap").classList.toggle("hidden", !!sessionCreds);
+
+      await refreshAll();
+      connectWs();
+      renderWorldMap();
+    }
+
+    function logout() {
+      token = null;
+      sessionCreds = null;
+      currentUser = null;
+      sessionStorage.removeItem(TOKEN_KEY);
+      if (wsRetry) clearTimeout(wsRetry);
+      if (ws) { try { ws.close(); } catch {} ws = null; }
+      $("appScreen").classList.add("hidden");
+      $("authScreen").classList.remove("hidden");
+      setAuthMode("login");
+    }
+    $("btnLogout").onclick = logout;
+
+    /* -------- WEBSOCKET -------- */
+    function setWsState(state) {
+      const dot = $("wsDot");
+      dot.className = "dot" + (state === "live" ? " live" : state === "off" ? " off" : "");
+      $("wsLabel").textContent = state === "live" ? "WebSocket LIVE" : state === "off" ? "Reconnecting..." : "Connecting WS...";
+    }
+
+    function connectWs() {
+      if (!token) return;
+      if (wsRetry) clearTimeout(wsRetry);
+      if (ws) { try { ws.close(); } catch {} }
+      const url = API.replace(/^http/, "ws") + "/ws?token=" + encodeURIComponent(token);
+      setWsState("connecting");
+      const socket = new WebSocket(url);
+      ws = socket;
+      socket.onopen = () => {
+        if (ws === socket) setWsState("live");
+      };
+      socket.onmessage = async (ev) => {
+        try {
+          const msg = JSON.parse(ev.data);
+          if (msg.type === "new_threat") {
+            toast(`New ${msg.severity.toUpperCase()} Alert`, msg.threat_type, msg.severity === "critical" ? "critical" : "");
+            logAction(`WS push received → ${msg.threat_type} (${msg.severity})`, "warn");
+            await refreshAll();
+          }
+        } catch {}
+      };
+      socket.onclose = () => {
+        if (ws !== socket || !token) return;
+        setWsState("off");
+        wsRetry = setTimeout(connectWs, 4000);
+      };
+      socket.onerror = () => socket.close();
+    }
+
+    /* -------- DATA FETCH & RENDER -------- */
+    async function refreshAll() {
+      const [tRes, bRes, pRes] = await Promise.all([
+        api("/threats/"),
+        api("/blocked-ips/"),
+        api("/phishing/"),
+      ]);
+      if (tRes.ok) {
+        threats = (tRes.data || []).map((t) => {
+          const sev = normSev(t.severity);
+          const desc = t.description || "No description";
+          return {
+            id: t.id,
+            type: t.threat_type,
+            severity: sev,
+            description: desc,
+            reasons: desc.split("\n").filter(Boolean),
+            ip: t.source_ip || "Unknown",
+            risk: parseRisk(t.severity, desc),
+            time: parseUtc(t.detected_at),
+          };
+        }).sort((a, b) => b.time - a.time);
+      }
+      if (bRes.ok) blockedIps = bRes.data || [];
+      if (pRes.ok) phishingScans = (pRes.data || []).slice().reverse();
+
+      renderAll();
+    }
+
+    function renderAll() {
+      renderSummary();
+      renderAlerts();
+      renderMonitor();
+      renderPhishing();
+      renderBlocked();
+    }
+
+    function renderSummary() {
+      const now = new Date();
+      const today = threats.filter((t) =>
+        t.time.getFullYear() === now.getFullYear() &&
+        t.time.getMonth() === now.getMonth() &&
+        t.time.getDate() === now.getDate()
+      );
+      const penalty = today.reduce((sum, t) => sum + (t.risk >= 80 ? 10 : 5), 0);
+      const score = Math.max(0, Math.min(100, 100 - penalty));
+
+      $("statScore").textContent = score;
+      const scoreCard = $("statScoreCard");
+      if (scoreCard) {
+        scoreCard.classList.remove("green", "orange", "red");
+        scoreCard.classList.add(score >= 70 ? "green" : score >= 40 ? "orange" : "red");
+      }
+      $("statToday").textContent = today.length;
+      $("statTotal").textContent = threats.length;
+      $("statBlocked").textContent = blockedIps.length;
+
+      const hero = $("heroCard");
+      const alertMode = today.length > 0;
+      hero.classList.toggle("alerting", alertMode);
+      $("heroTitle").textContent = alertMode ? "Threats Detected" : "System Secure";
+      $("heroSubtitle").textContent = alertMode
+        ? `${today.length} threat(s) logged today. Open Alerts to inspect SHAP / rule reasons or block IPs.`
+        : "No threats detected today — actively monitoring live events.";
+      $("heroShield").innerHTML = alertMode
+        ? `<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#ff4d4f" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4"/><path d="M12 17h.01"/><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg>`
+        : `<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#00e676" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>`;
+
+      const unread = threats.filter((t) => !readIds.has(t.id)).length;
+      $("navAlertBadge").textContent = unread;
+      $("navAlertBadge").classList.toggle("hidden", unread === 0);
+
+      renderLineChart();
+
+      const recent = threats.slice(0, 5);
+      $("homeRecentAlerts").innerHTML = recent.length
+        ? `<div class="alert-list">${recent.map((t) => alertCardHtml(t, true)).join("")}</div>`
+        : `<div class="empty" style="padding:18px 0;">No threats yet — system is clean.</div>`;
+      bindAlertClicks($("homeRecentAlerts"));
+    }
+
+    function renderLineChart() {
+      const now = Date.now();
+      const buckets = Array(12).fill(0);
+      for (const t of threats) {
+        const h = Math.floor((now - t.time.getTime()) / 3600000);
+        if (h >= 0 && h < 12) buckets[11 - h]++;
+      }
+      const peak = Math.max(...buckets, 0);
+      const maxY = peak < 5 ? 5 : Math.ceil(peak / 5) * 5;
+      const w = 440, h = 155, padL = 28, padR = 12, padT = 12, padB = 24;
+      const cw = w - padL - padR, ch = h - padT - padB;
+      const pts = buckets.map((v, i) => [
+        padL + (i / 11) * cw,
+        padT + ch - (v / maxY) * ch,
+      ]);
+      let d = `M ${pts[0][0]} ${pts[0][1]}`;
+      for (let i = 0; i < pts.length - 1; i++) {
+        const mx = (pts[i][0] + pts[i + 1][0]) / 2;
+        d += ` C ${mx} ${pts[i][1]}, ${mx} ${pts[i + 1][1]}, ${pts[i + 1][0]} ${pts[i + 1][1]}`;
+      }
+      const area = `${d} L ${pts[11][0]} ${padT + ch} L ${pts[0][0]} ${padT + ch} Z`;
+      const last = pts[11];
+
+      $("lineChartWrap").innerHTML = `
+        <svg viewBox="0 0 ${w} ${h}" style="width:100%;height:auto;display:block;">
+          <defs>
+            <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#00c2ff" stop-opacity="0.38"/>
+              <stop offset="100%" stop-color="#00c2ff" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+          <line x1="${padL}" y1="${padT}" x2="${w - padR}" y2="${padT}" stroke="#1e2d55" stroke-width="1"/>
+          <line x1="${padL}" y1="${padT + ch / 2}" x2="${w - padR}" y2="${padT + ch / 2}" stroke="#1e2d55" stroke-width="1"/>
+          <line x1="${padL}" y1="${padT + ch}" x2="${w - padR}" y2="${padT + ch}" stroke="#1e2d55" stroke-width="1"/>
+          <text x="4" y="${padT + 4}" fill="#8fa3c7" font-size="10">${maxY}</text>
+          <text x="4" y="${padT + ch / 2 + 4}" fill="#8fa3c7" font-size="10">${Math.round(maxY / 2)}</text>
+          <text x="4" y="${padT + ch + 4}" fill="#8fa3c7" font-size="10">0</text>
+          <text x="${padL}" y="${h - 4}" fill="#8fa3c7" font-size="10">-11h</text>
+          <text x="${w - padR - 20}" y="${h - 4}" fill="#8fa3c7" font-size="10">Now</text>
+          <path d="${area}" fill="url(#areaGrad)"/>
+          <path d="${d}" fill="none" stroke="#00c2ff" stroke-width="2.5" stroke-linecap="round"/>
+          <circle cx="${last[0]}" cy="${last[1]}" r="6" fill="#00c2ff" fill-opacity="0.3"/>
+          <circle cx="${last[0]}" cy="${last[1]}" r="3.5" fill="#fff"/>
+        </svg>`;
+    }
+
+    function alertCardHtml(t, compact = false) {
+      const unread = !readIds.has(t.id);
+      return `
+        <div class="alert-item ${t.severity} ${unread ? "unread" : ""}" data-tid="${t.id}">
+          <div class="alert-main">
+            <div class="alert-title">
+              <span class="sev-tag ${t.severity}">${t.severity}</span>
+              <strong>${esc(t.type)}</strong>
+              ${unread ? '<span class="unread-dot" title="Unread"></span>' : ""}
+            </div>
+            <div class="alert-meta">IP: <code>${esc(t.ip)}</code> · ${esc(timeAgo(t.time))}${!compact && t.reasons[0] ? " · " + esc(t.reasons[0]) : ""}</div>
+          </div>
+          <div class="risk-pill" style="color:${sevColor(t.severity)}">${t.risk}/100</div>
+        </div>`;
+    }
+
+    function bindAlertClicks(container) {
+      container.querySelectorAll("[data-tid]").forEach((el) => {
+        el.onclick = () => {
+          const id = Number(el.dataset.tid);
+          const item = threats.find((t) => t.id === id);
+          if (item) openDetailModal(item);
+        };
+      });
+    }
+
+    function renderAlerts() {
+      const list = threats.filter((t) => alertFilter === "all" || t.severity === alertFilter);
+      const box = $("alertsContainer");
+      box.innerHTML = list.length
+        ? list.map((t) => alertCardHtml(t)).join("")
+        : `<div class="card empty">No alerts match this filter.</div>`;
+      bindAlertClicks(box);
+    }
+
+    function renderMonitor() {
+      // Live feed
+      $("mtab-feed").innerHTML = threats.length
+        ? `<div class="alert-list">${threats.map((t) => alertCardHtml(t)).join("")}</div>`
+        : `<div class="card empty">No events yet.</div>`;
+      bindAlertClicks($("mtab-feed"));
+
+      // Stats
+      const countsMap = {};
+      for (const t of threats) countsMap[t.type] = (countsMap[t.type] || 0) + 1;
+      const entries = Object.entries(countsMap);
+      const maxVal = Math.max(1, ...entries.map((e) => e[1]));
+      const palette = ["var(--red)", "var(--orange)", "var(--purple)", "var(--cyan)", "var(--green)"];
+      const crit = threats.filter((t) => t.severity === "critical").length;
+      const warn = threats.filter((t) => t.severity === "warning").length;
+
+      $("mtab-stats").innerHTML = `
+        <div class="grid-4" style="grid-template-columns:repeat(3,minmax(0,1fr));">
+          <div class="stat-card cyan"><div class="stat-label">Events</div><div class="stat-value">${threats.length}</div></div>
+          <div class="stat-card red"><div class="stat-label">Critical</div><div class="stat-value">${crit}</div></div>
+          <div class="stat-card orange"><div class="stat-label">Warning</div><div class="stat-value">${warn}</div></div>
+        </div>
+        <div class="card">
+          <div class="card-title"><h3>Attacks by Type</h3></div>
+          ${entries.length ? `<div class="bar-chart">
+            ${entries.map(([lbl, val], i) => `
+              <div class="bar-col">
+                <div class="bar-val" style="color:${palette[i % palette.length]}">${val}</div>
+                <div class="bar-fill" style="height:${Math.round((val / maxVal) * 140)}px;background:linear-gradient(180deg, ${palette[i % palette.length]}, rgba(255,255,255,0.08));"></div>
+                <div class="bar-lbl">${esc(lbl)}</div>
+              </div>`).join("")}
+          </div>` : `<div class="empty">No data yet.</div>`}
+        </div>`;
+
+      // Logs
+      $("mtab-logs").innerHTML = `
+        <div class="card action-log" style="max-height:420px;font-size:13px;">
+          ${threats.length
+            ? threats.map((t) => `<div class="log-line">[${esc(t.time.toLocaleTimeString())}] <strong style="color:#fff">${esc(t.ip)}</strong> <span style="color:var(--info)">${esc(t.type)}</span> <span style="color:${sevColor(t.severity)}">${t.risk}/100 (${t.severity})</span></div>`).join("")
+            : `<div class="log-line">No logs yet.</div>`}
+        </div>`;
+    }
+
+    function renderPhishing() {
+      const box = $("phishHistory");
+      if (!phishingScans.length) {
+        box.innerHTML = `<div class="empty">No URLs scanned yet.</div>`;
+        return;
+      }
+      box.innerHTML = `
+        <table>
+          <thead><tr><th>URL</th><th>Result</th><th>Risk</th><th>Explanation</th><th>Time</th></tr></thead>
+          <tbody>
+            ${phishingScans.map((s) => `
+              <tr>
+                <td style="word-break:break-all;">${esc(s.url)}</td>
+                <td><span class="sev-tag ${s.scan_result === "Suspicious" ? "critical" : "info"}">${esc(s.scan_result)}</span></td>
+                <td><strong>${s.risk_score}/100</strong></td>
+                <td style="color:var(--muted)">${esc(s.explanation)}</td>
+                <td style="color:var(--muted);white-space:nowrap;">${esc(timeAgo(parseUtc(s.scanned_at)))}</td>
+              </tr>`).join("")}
+          </tbody>
+        </table>`;
+    }
+
+    function renderBlocked() {
+      const box = $("blockedList");
+      if (!blockedIps.length) {
+        box.innerHTML = `<div class="empty">No blocked IP addresses right now.</div>`;
+        return;
+      }
+      box.innerHTML = `
+        <table>
+          <thead><tr><th>IP Address</th><th>Reason</th><th>Blocked At</th><th>Action</th></tr></thead>
+          <tbody>
+            ${blockedIps.map((b) => `
+              <tr>
+                <td><code>${esc(b.ip)}</code></td>
+                <td>${esc(b.reason)}</td>
+                <td style="color:var(--muted)">${esc(parseUtc(b.blocked_at).toLocaleString())}</td>
+                <td><button class="btn-outline" data-unblock="${esc(b.ip)}" type="button">Unblock</button></td>
+              </tr>`).join("")}
+          </tbody>
+        </table>`;
+      box.querySelectorAll("[data-unblock]").forEach((btn) => {
+        btn.onclick = async () => {
+          const ip = btn.dataset.unblock;
+          const r = await api(`/blocked-ips/${encodeURIComponent(ip)}`, { method: "DELETE" });
+          if (r.ok) {
+            toast("IP Unblocked", `${ip} can now reach the backend again.`, "success");
+            logAction(`DELETE /blocked-ips/${ip} → 200 (unblocked)`, "ok");
+            await refreshAll();
+          } else {
+            toast("Unblock failed", errDetail(r), "critical");
+          }
+        };
+      });
+    }
+
+    /* -------- DETAIL MODAL -------- */
+    function openDetailModal(t) {
+      selectedThreat = t;
+      readIds.add(t.id);
+      $("modalTitle").textContent = t.type;
+      $("modalIp").textContent = t.ip;
+      $("modalSev").textContent = t.severity.toUpperCase();
+      $("modalSev").style.color = sevColor(t.severity);
+      $("modalTime").textContent = t.time.toLocaleString();
+      $("modalRisk").textContent = `${t.risk} / 100`;
+      $("modalRisk").style.color = sevColor(t.severity);
+      $("modalRiskFill").style.width = `${t.risk}%`;
+      $("modalRiskFill").style.background = sevColor(t.severity);
+      $("modalReasons").innerHTML = t.reasons.map((r) => `<li>${esc(r)}</li>`).join("");
+      $("modalBlock").disabled = (t.ip === "Unknown");
+      $("detailModal").classList.remove("hidden");
+      renderSummary();
+      renderAlerts();
+    }
+    $("modalClose").onclick = () => $("detailModal").classList.add("hidden");
+    $("detailModal").onclick = (e) => { if (e.target === $("detailModal")) $("detailModal").classList.add("hidden"); };
+
+    $("modalBlock").onclick = async () => {
+      if (!selectedThreat) return;
+      const r = await api("/blocked-ips/", { method: "POST", body: { ip: selectedThreat.ip, reason: selectedThreat.type } });
+      if (r.ok) {
+        toast("IP Blocked", `${selectedThreat.ip} is now blocked (403).`, "success");
+        logAction(`POST /blocked-ips/ ${selectedThreat.ip} → 201`, "warn");
+        $("detailModal").classList.add("hidden");
+        await refreshAll();
+      } else {
+        toast("Block Failed", errDetail(r), "critical");
+        logAction(`POST /blocked-ips/ → ${r.status} ${errDetail(r)}`, "err");
+      }
+    };
+
+    $("modalDelete").onclick = async () => {
+      if (!selectedThreat) return;
+      const r = await api(`/threats/${selectedThreat.id}`, { method: "DELETE" });
+      if (r.ok) {
+        $("detailModal").classList.add("hidden");
+        toast("Alert Deleted", `Removed threat #${selectedThreat.id}.`);
+        await refreshAll();
+      }
+    };
+
+    /* -------- DEMO BUTTONS -------- */
+    $("btnRefresh").onclick = refreshAll;
+    $("btnGoAlerts").onclick = () => navigate("alerts");
+    $("btnMarkAllRead").onclick = () => { threats.forEach((t) => readIds.add(t.id)); renderSummary(); renderAlerts(); };
+
+    $("btnCanary").onclick = async () => {
+      const btn = $("btnCanary");
+      btn.disabled = true;
+      const attackerIp = "198.51.100.77";
+      try {
+        const hit = await api("/api/v1/auth/hidden-canary", {
+          useToken: false,
+          extraHeaders: { "X-Forwarded-For": attackerIp },
+        });
+        logAction(`GET /api/v1/auth/hidden-canary (as ${attackerIp}) → ${hit.status}`, hit.status === 404 ? "warn" : "err");
+        const retry = await api("/health", {
+          useToken: false,
+          extraHeaders: { "X-Forwarded-For": attackerIp },
+        });
+        logAction(`GET /health (retry as ${attackerIp}) → ${retry.status} (${retry.status === 403 ? "BLOCKED!" : "allowed"})`, retry.status === 403 ? "ok" : "warn");
+        if (hit.status === 403) {
+          toast("Already Blocked", `${attackerIp} is already blocked! Unblock it in Settings to re-run.`, "critical");
+        }
+        await refreshAll();
+      } finally {
+        btn.disabled = false;
+      }
+    };
+
+    async function runAiSample(kind) {
+      if (!sampleFlowsCache) {
+        const s = await api("/demo/sample-flows");
+        if (!s.ok) { toast("Sample Error", errDetail(s), "critical"); return; }
+        sampleFlowsCache = s.data;
+      }
+      const flow = kind === "attack" ? sampleFlowsCache.attack_probe_flow : sampleFlowsCache.benign_flow;
+      const ip = kind === "attack" ? "203.0.113.99" : "192.0.2.9";
+      const r = await api("/threats/analyze", { method: "POST", body: { flows: [flow], source_ip: ip } });
+      if (!r.ok) {
+        logAction(`POST /threats/analyze → ${r.status} ${errDetail(r)}`, "err");
+        return;
+      }
+      const score = r.data.risk_scores?.[0] ?? 0;
+      logAction(
+        `POST /threats/analyze (${kind}) → 200 | risk=${score}/100 | attacks=${r.data.attacks}`,
+        r.data.attacks > 0 ? "warn" : "ok"
+      );
+      if (r.data.attacks === 0) {
+        toast("Benign Traffic", `Random Forest scored risk ${score}/100 — no alert raised.`, "success");
+      }
+      await refreshAll();
+    }
+
+    $("btnAiAttack").onclick = () => runAiSample("attack");
+    $("btnAiBenign").onclick = () => runAiSample("benign");
+
+    $("btnTravel").onclick = async () => {
+      const fromIp = $("cityFrom").value;
+      const toIp = $("cityTo").value;
+      const email = sessionCreds?.email || currentUser?.email;
+      const password = sessionCreds?.password || $("travelPw").value;
+      if (!email || !password) {
+        $("travelPwWrap").classList.remove("hidden");
+        toast("Password needed", "Enter your password once to run the two demo logins.", "critical");
+        return;
+      }
+      const btn = $("btnTravel");
+      btn.disabled = true;
+      try {
+        const l1 = await api("/auth/login", { method: "POST", body: { email, password }, useToken: false, extraHeaders: { "X-Forwarded-For": fromIp } });
+        logAction(`Login #1 from ${fromIp} → ${l1.status}`, l1.ok ? "info" : "err");
+        if (!l1.ok) { toast("Login #1 failed", errDetail(l1), "critical"); return; }
+
+        const l2 = await api("/auth/login", { method: "POST", body: { email, password }, useToken: false, extraHeaders: { "X-Forwarded-For": toIp } });
+        logAction(`Login #2 from ${toIp} → ${l2.status}`, l2.ok ? "warn" : "err");
+        if (!l2.ok) { toast("Login #2 failed", errDetail(l2), "critical"); return; }
+        await refreshAll();
+      } finally {
+        btn.disabled = false;
+      }
+    };
+
+    /* -------- PHISHING & BLOCK -------- */
+    $("phishForm").onsubmit = async (e) => {
+      e.preventDefault();
+      const url = $("phishUrl").value.trim();
+      const r = await api("/phishing/scan", { method: "POST", body: { url } });
+      if (r.ok) {
+        toast(`Scan: ${r.data.scan_result}`, `Risk ${r.data.risk_score}/100`, r.data.scan_result === "Suspicious" ? "critical" : "success");
+        await refreshAll();
+      } else {
+        toast("Scan Error", errDetail(r), "critical");
+      }
+    };
+    document.querySelectorAll("[data-sample-url]").forEach((b) => {
+      b.onclick = () => { $("phishUrl").value = b.dataset.sampleUrl; };
+    });
+
+    $("manualBlockForm").onsubmit = async (e) => {
+      e.preventDefault();
+      const ip = $("blockIpInput").value.trim();
+      const reason = $("blockReasonInput").value.trim() || "Blocked from dashboard";
+      const r = await api("/blocked-ips/", { method: "POST", body: { ip, reason } });
+      if (r.ok) {
+        $("blockIpInput").value = "";
+        $("blockReasonInput").value = "";
+        toast("IP Blocked", `${ip} added to blocked_ips.`, "success");
+        await refreshAll();
+      } else {
+        toast("Rejected", errDetail(r), "critical");
+      }
+    };
+
+    /* -------- NAVIGATION & FILTERS -------- */
+    function navigate(page) {
+      document.querySelectorAll(".page").forEach((p) => p.classList.add("hidden"));
+      $("page-" + page).classList.remove("hidden");
+      document.querySelectorAll(".nav-item").forEach((n) => n.classList.toggle("active", n.dataset.page === page));
+    }
+    document.querySelectorAll(".nav-item").forEach((b) => { b.onclick = () => navigate(b.dataset.page); });
+    document.querySelectorAll("[data-goto]").forEach((b) => { b.onclick = () => navigate(b.dataset.goto); });
+
+    document.querySelectorAll("[data-filter]").forEach((b) => {
+      b.onclick = () => {
+        alertFilter = b.dataset.filter;
+        document.querySelectorAll("[data-filter]").forEach((x) => x.classList.toggle("active", x === b));
+        renderAlerts();
+      };
+    });
+
+    document.querySelectorAll("[data-mtab]").forEach((b) => {
+      b.onclick = () => {
+        const tab = b.dataset.mtab;
+        document.querySelectorAll("[data-mtab]").forEach((x) => x.classList.toggle("active", x === b));
+        ["feed", "stats", "logs"].forEach((t) => $("mtab-" + t).classList.toggle("hidden", t !== tab));
+      };
+    });
+
+    /* -------- STATIC DEMO MAP (Matches Flutter MockData) -------- */
+    function renderWorldMap() {
+      const land = [
+        '......................##########........................#...............',
+        '..............##..#.....########.................############...........',
+        '...################.###..#####...........###############################',
+        '...###############........##.............##############################.',
+        '....#....########...####................########################..##....',
+        '..........###############.........##.###########################........',
+        '...........#############...........#############################........',
+        '...........###########............###...######################..........',
+        '...........##########.............#......###################...#........',
+        '.............#######..............#####....#################............',
+        '.............####................#############.#############............',
+        '..............###................##########.####..#########.............',
+        '................##...............##############....##..##...............',
+        '..................#..............############......#....##..#...........',
+        '....................#####.........############..........................',
+        '....................######............#######.............##............',
+        '....................########..........######..............#....#........',
+        '....................#########..........#####..............#.....#.......',
+        '.....................#######..........######..................###.......',
+        '......................######..........#####..#...............####.......',
+        '......................######...........####..#.............#######......',
+        '......................####.............####................########.....',
+        '......................####..............##.................##.####......',
+        '.....................####.............................................#.',
+        '.....................##...............................................#.',
+        '.....................##.................................................',
+        '.....................#..................................................',
+        '........................................................................',
+      ];
+      const svg = $("worldMapSvg");
+      const parts = [];
+      for (let y = 0; y < land.length; y++) {
+        for (let x = 0; x < land[y].length; x++) {
+          if (land[y][x] === "#") {
+            parts.push(`<circle cx="${(x + 0.5) * 10}" cy="${(y + 0.5) * 10.7 + 10}" r="2.7" fill="#2f6fe4" fill-opacity="0.72"/>`);
+          }
+        }
+      }
+      const proj = (lon, lat) => [((lon + 180) / 360) * 720, ((80 - lat) / 140) * 300 + 10];
+      const sources = [
+        [105, 35, "China"], [60, 58, "Russia"], [10, 50, "Europe"],
+        [78, 22, "India"], [-50, -10, "Brazil"], [135, -25, "Australia"], [20, 5, "Africa"],
+      ];
+      const [tx, ty] = proj(-100, 40);
+      for (const [lon, lat] of sources) {
+        const [fx, fy] = proj(lon, lat);
+        const mx = (fx + tx) / 2, my = (fy + ty) / 2 - Math.hypot(fx - tx, fy - ty) * 0.25;
+        parts.push(`<path d="M ${fx} ${fy} Q ${mx} ${my} ${tx} ${ty}" fill="none" stroke="#ff4d4f" stroke-opacity="0.55" stroke-width="1.5" stroke-dasharray="5 5"/>`);
+        parts.push(`<circle cx="${fx}" cy="${fy}" r="4" fill="#ff4d4f"/>`);
+      }
+      parts.push(`<circle cx="${tx}" cy="${ty}" r="7" fill="#00e676" fill-opacity="0.3"/>`);
+      parts.push(`<circle cx="${tx}" cy="${ty}" r="4" fill="#00e676"/>`);
+      svg.innerHTML = parts.join("");
+
+      const countries = [
+        ["USA", "35.2%", "var(--red)"],
+        ["China", "28.7%", "var(--orange)"],
+        ["Russia", "17.1%", "var(--green)"],
+        ["Others", "18.0%", "var(--info)"],
+      ];
+      $("mapCountryRows").innerHTML = countries.map(([name, pct, c]) => `
+        <div class="stat-card" style="padding:14px;border-color:${c};">
+          <div class="stat-label">${name}</div>
+          <div style="font-size:22px;font-weight:800;color:${c};margin-top:4px;">${pct}</div>
+        </div>`).join("");
+    }
+
+    /* -------- BOOT -------- */
+    if (token) startApp();
+  </script>
+</body>
+</html>
+
